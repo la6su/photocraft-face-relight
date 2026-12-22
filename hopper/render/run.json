@@ -1,0 +1,123 @@
+{
+ "version": "photocraft-cli 0.23.1 (45066c482, 2026-11-12)",
+ "sha256": {
+  "x": "0f2e35518f28e927806eeabe43ed015e324acdcdda20225f396429389cbe795b",
+  "mask": "08a9dbf0e9a038157e67d02fbd272b230a041e448589d13e194bf855355c7e8b"
+ },
+ "requests": [
+  {
+   "id": 1,
+   "method": "doc.open",
+   "params": {
+    "path": "hopper/mask.png"
+   },
+   "t_start_s": 0.00249,
+   "elapsed_s": 0.008255
+  },
+  {
+   "id": 2,
+   "method": "doc.open",
+   "params": {
+    "path": "hopper/x.png"
+   },
+   "t_start_s": 0.010782,
+   "elapsed_s": 0.003686
+  },
+  {
+   "id": 3,
+   "method": "engine.execute",
+   "params": {
+    "command": "select.loadSelection",
+    "params": {
+     "document": 0,
+     "channel": "composite"
+    }
+   },
+   "t_start_s": 0.014497,
+   "elapsed_s": 0.007283
+  },
+  {
+   "id": 4,
+   "method": "engine.execute",
+   "params": {
+    "command": "layer.newAdjustmentLayer.exposure",
+    "params": {
+     "exposure": 0,
+     "offset": 0,
+     "gamma": 1,
+     "name": "Face",
+     "opacity": 1
+    }
+   },
+   "t_start_s": 0.021793,
+   "elapsed_s": 7.4e-05
+  },
+  {
+   "id": 5,
+   "method": "doc.save",
+   "params": {
+    "path": "hopper/render/y00.png"
+   },
+   "t_start_s": 0.021874,
+   "elapsed_s": 0.033433
+  },
+  {
+   "id": 6,
+   "method": "engine.execute",
+   "params": {
+    "command": "layer.setAdjustment",
+    "params": {
+     "exposure": 0.25,
+     "offset": 0,
+     "gamma": 1
+    }
+   },
+   "t_start_s": 0.055336,
+   "elapsed_s": 4.6e-05
+  },
+  {
+   "id": 7,
+   "method": "doc.save",
+   "params": {
+    "path": "hopper/render/y25.png"
+   },
+   "t_start_s": 0.055391,
+   "elapsed_s": 0.032853
+  },
+  {
+   "id": 8,
+   "method": "engine.execute",
+   "params": {
+    "command": "layer.setAdjustment",
+    "params": {
+     "exposure": 0.5,
+     "offset": 0,
+     "gamma": 1
+    }
+   },
+   "t_start_s": 0.088278,
+   "elapsed_s": 3.4e-05
+  },
+  {
+   "id": 9,
+   "method": "doc.save",
+   "params": {
+    "path": "hopper/render/y50.png"
+   },
+   "t_start_s": 0.088319,
+   "elapsed_s": 0.033567
+  },
+  {
+   "id": 10,
+   "method": "doc.save",
+   "params": {
+    "path": "hopper/render/face.pcraft"
+   },
+   "t_start_s": 0.121912,
+   "elapsed_s": 0.047455
+  }
+ ],
+ "elapsed_s": 0.172542,
+ "peak_rss_kib": 59772,
+ "server_exit_code": 0
+}

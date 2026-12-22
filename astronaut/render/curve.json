@@ -1,0 +1,91 @@
+{
+  "version": "photocraft-cli 0.23.1 (45066c482, 2026-11-12)",
+  "sha256": {
+    "x": "c64b83230a0a0432bface768118b4f173e22f7aa7a026fec91a930a2e06b006a",
+    "mask": "17703f11239d054760e71c1bf36e7310263794fc31703ec532141092d86435dd"
+  },
+  "requests": [
+    {
+      "id": 1,
+      "method": "doc.open",
+      "params": {
+        "path": "astronaut/mask.png"
+      }
+    },
+    {
+      "id": 2,
+      "method": "doc.open",
+      "params": {
+        "path": "astronaut/x.png"
+      }
+    },
+    {
+      "id": 3,
+      "method": "engine.execute",
+      "params": {
+        "command": "select.loadSelection",
+        "params": {
+          "document": 0,
+          "channel": "composite"
+        }
+      }
+    },
+    {
+      "id": 4,
+      "method": "engine.execute",
+      "params": {
+        "command": "layer.newAdjustmentLayer.curves",
+        "params": {
+          "points": [
+            [
+              0,
+              0
+            ],
+            [
+              32,
+              40
+            ],
+            [
+              64,
+              79
+            ],
+            [
+              128,
+              148
+            ],
+            [
+              192,
+              202
+            ],
+            [
+              224,
+              229
+            ],
+            [
+              255,
+              255
+            ]
+          ],
+          "name": "Face",
+          "opacity": 1.0
+        }
+      }
+    },
+    {
+      "id": 9,
+      "method": "doc.save",
+      "params": {
+        "path": "astronaut/render/curve.png"
+      }
+    },
+    {
+      "id": 10,
+      "method": "doc.save",
+      "params": {
+        "path": "astronaut/render/curve.pcraft"
+      }
+    }
+  ],
+  "elapsed_s": 0.08844360199873336,
+  "peak_rss_kib": 54040
+}

@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PhotoCraft · коррекция лица — до/после</title>
+<style>
+:root{--bg:#0f1115;--card:#171a21;--tx:#e8eaf0;--mut:#9aa3b2;--acc:#5ab0ff;--link:#a9d7ff;--line:#2a2f3a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.5 system-ui,'Segoe UI',Roboto,sans-serif}
+a{color:var(--link);text-decoration:underline}
+.wrap{max-width:1100px;margin:0 auto;padding:20px}
+h1{font-size:26px;margin:8px 0 4px} h2{font-size:20px;margin:0 0 2px}
+.sub{color:var(--mut);margin:0 0 10px;font-size:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin:22px 0}
+.badge{display:inline-block;background:#223046;color:var(--acc);border-radius:8px;padding:1px 9px;font-size:12px;margin-left:8px;vertical-align:middle}
+.viewer input{position:absolute;opacity:0;pointer-events:none}
+.switchrow{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.switchrow label{cursor:pointer;border:1px solid var(--line);border-radius:9px;padding:6px 13px;color:var(--mut);user-select:none;font-size:14px}
+.compare{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media (max-width:760px){.compare{grid-template-columns:1fr}}
+figure{margin:0}
+figcaption{color:var(--mut);font-size:13px;margin-bottom:6px}
+img{width:100%;height:auto;display:block;border-radius:8px;border:1px solid var(--line)}
+.after figure{display:none}
+.links{margin:12px 0 0;font-size:13px}
+.links a,footer a{margin-right:11px;white-space:nowrap}
+.tblwrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{border-bottom:1px solid var(--line);padding:6px 9px;text-align:left;white-space:nowrap}
+th{color:var(--mut);font-weight:600}
+.legend{font-size:13px;color:var(--mut)}
+.legend li{margin:3px 0}
+.note{background:#1c2430;border:1px solid var(--line);border-radius:10px;padding:10px 14px;font-size:14px;margin:10px 0 0}
+footer{color:var(--mut);font-size:13px;margin:26px 0 10px}
+#v-dev-y00:checked ~ .compare figure[data-v="y00"]{display:block}
+.viewer:has(#v-dev-y00:checked) label[for="v-dev-y00"]{background:#1d3a5c;color:#cfe6ff;border-color:#3d6ea8}
+#v-dev-y25:checked ~ .compare figure[data-v="y25"]{display:block}
+.viewer:has(#v-dev-y25:checked) label[for="v-dev-y25"]{background:#1d3a5c;color:#cfe6ff;border-color:#3d6ea8}
+#v-dev-y50:checked ~ .compare figure[data-v="y50"]{display:block}
+.viewer:has(#v-dev-y50:checked) label[for="v-dev-y50"]{background:#1d3a5c;color:#cfe6ff;border-color:#3d6ea8}
+#v-dev-curve:checked ~ .compare figure[data-v="curve"]{display:block}
+.viewer:has(#v-dev-curve:checked) label[for="v-dev-curve"]{background:#1d3a5c;color:#cfe6ff;border-color:#3d6ea8}
+#v-dev-curve50:checked ~ .compare figure[data-v="curve50"]{display:block}
+.viewer:has(#v-dev-curve50:checked) label[for="v-dev-curve50"]{background:#1d3a5c;color:#cfe6ff;border-color:#3d6ea8}
+#v-dev-mask:checked ~ .compare figure[data-v="mask"]{display:block}
+.viewer:has(#v-dev-mask:checked) label[for="v-dev-mask"]{background:#1d3a5c;color:#cfe6ff;border-color:#3d6ea8}#v-astronaut-y00:checked ~ .compare figure[data-v="y00"]{display:block}
+.viewer:has(#v-astronaut-y00:checked) label[for="v-astronaut-y00"]{background:#1d3a5c;color:#cfe6ff;border-color:#3d6ea8}
+#v-astronaut-y25:checked ~ .compare figure[data-v="y25"]{display:block}
+.viewer:has(#v-astronaut-y25:checked) label[for="v-astronaut-y25"]{background:#1d3a5c;color:#cfe6ff;border-color:#3d6ea8}
+#v-astronaut-y50:checked ~ .compare figure[data-v="y50"]{display:block}
+.viewer:has(#v-astronaut-y50:checked) label[for="v-astronaut-y50"]{background:#1d3a5c;color:#cfe6ff;border-color:#3d6ea8}
+#v-astronaut-curve:checked ~ .compare figure[data-v="curve"]{display:block}
+.viewer:has(#v-astronaut-curve:checked) label[for="v-astronaut-curve"]{background:#1d3a5c;color:#cfe6ff;border-color:#3d6ea8}
+#v-astronaut-curve50:checked ~ .compare figure[data-v="curve50"]{display:block}
+.viewer:has(#v-astronaut-curve50:checked) label[for="v-astronaut-curve50"]{background:#1d3a5c;color:#cfe6ff;border-color:#3d6ea8}
+#v-astronaut-mask:checked ~ .compare figure[data-v="mask"]{display:block}
+.viewer:has(#v-astronaut-mask:checked) label[for="v-astronaut-mask"]{background:#1d3a5c;color:#cfe6ff;border-color:#3d6ea8}#v-hopper-y00:checked ~ .compare figure[data-v="y00"]{display:block}
+.viewer:has(#v-hopper-y00:checked) label[for="v-hopper-y00"]{background:#1d3a5c;color:#cfe6ff;border-color:#3d6ea8}
+#v-hopper-y25:checked ~ .compare figure[data-v="y25"]{display:block}
+.viewer:has(#v-hopper-y25:checked) label[for="v-hopper-y25"]{background:#1d3a5c;color:#cfe6ff;border-color:#3d6ea8}
+#v-hopper-y50:checked ~ .compare figure[data-v="y50"]{display:block}
+.viewer:has(#v-hopper-y50:checked) label[for="v-hopper-y50"]{background:#1d3a5c;color:#cfe6ff;border-color:#3d6ea8}
+#v-hopper-curve:checked ~ .compare figure[data-v="curve"]{display:block}
+.viewer:has(#v-hopper-curve:checked) label[for="v-hopper-curve"]{background:#1d3a5c;color:#cfe6ff;border-color:#3d6ea8}
+#v-hopper-curve50:checked ~ .compare figure[data-v="curve50"]{display:block}
+.viewer:has(#v-hopper-curve50:checked) label[for="v-hopper-curve50"]{background:#1d3a5c;color:#cfe6ff;border-color:#3d6ea8}
+#v-hopper-mask:checked ~ .compare figure[data-v="mask"]{display:block}
+.viewer:has(#v-hopper-mask:checked) label[for="v-hopper-mask"]{background:#1d3a5c;color:#cfe6ff;border-color:#3d6ea8}
+</style>
+</head>
+<body><div class="wrap">
+<h1>PhotoCraft · коррекция лица: до и после</h1>
+<p class="sub">photocraft-cli 0.23.1 (45066c482, 2026-11-12) · детерминированный рендер, оффлайн-страница</p>
+<p class="sub">Файлы прогона: <a href="timings.json">timings.json</a> · <a href="split.csv">split.csv</a> · <a href="dataset.jsonl">dataset.jsonl</a></p>
+<p class="sub">2336 × 3520 · CPU · по 5 запусков с готовой маской · медиана 391 мс для кривой 100% и 404 мс для +0,50 EV</p>
+<p class="note">Коротко: у двух реальных портретов при +0,50 EV 41,23% и 40,26% пикселей ядра маски впервые достигают 255 хотя бы в одном канале — это видимый клиппинг. Обе кривые (100% и 50%) дают 0% клиппинга, но яркость у них разная: кривая 100% поднимает яркость ядра на +11,6…+13,6, а кривая 50% — на +5,8…+6,8. y00 — контрольная копия x.png; фон не менялся ни в одном варианте.</p>
+
+<section class="card" id="dev">
+  <h2>dev <span class="badge">split: dev</span></h2>
+  <p class="sub">Мужчина на фоне городских огней · photocraft-cli 0.23.1 (45066c482, 2026-11-12)</p>
+  <div class="viewer">
+    <input type="radio" name="v-dev" id="v-dev-y00">
+<input type="radio" name="v-dev" id="v-dev-y25">
+<input type="radio" name="v-dev" id="v-dev-y50">
+<input type="radio" name="v-dev" id="v-dev-curve" checked>
+<input type="radio" name="v-dev" id="v-dev-curve50">
+<input type="radio" name="v-dev" id="v-dev-mask">
+    <div class="switchrow"><label for="v-dev-y00">0</label>
+<label for="v-dev-y25">+0,25</label>
+<label for="v-dev-y50">+0,50</label>
+<label for="v-dev-curve">Кривая 100%</label>
+<label for="v-dev-curve50">Кривая 50%</label>
+<label for="v-dev-mask">маска</label></div>
+    <div class="compare">
+      <figure><figcaption>До — исходник x.png</figcaption>
+        <img src="dev/x.png" alt="dev до" loading="lazy"></figure>
+      <div class="after"><figure data-v="y00"><figcaption>После — 0 (нулевая экспозиция, контрольная копия x.png)</figcaption><img src="dev/render/y00.png" alt="dev y00" loading="lazy"></figure>
+<figure data-v="y25"><figcaption>После — +0,25 (экспозиция +0,25 EV)</figcaption><img src="dev/render/y25.png" alt="dev y25" loading="lazy"></figure>
+<figure data-v="y50"><figcaption>После — +0,50 (экспозиция +0,50 EV)</figcaption><img src="dev/render/y50.png" alt="dev y50" loading="lazy"></figure>
+<figure data-v="curve"><figcaption>После — Кривая 100% (кривая яркости, сила 100%)</figcaption><img src="dev/render/curve.png" alt="dev curve" loading="lazy"></figure>
+<figure data-v="curve50"><figcaption>После — Кривая 50% (кривая яркости, сила 50%)</figcaption><img src="dev/render/curve50.png" alt="dev curve50" loading="lazy"></figure>
+<figure data-v="mask"><figcaption>Маска — эллипс лица (L), не сегментация кожи</figcaption><img src="dev/mask.png" alt="dev mask" loading="lazy"></figure></div>
+    </div>
+    <p class="links">Файлы: <a href="dev/x.png">x.png</a> <a href="dev/mask.png">mask.png</a> <a href="dev/render/y00.png">y00.png</a> <a href="dev/render/y25.png">y25.png</a> <a href="dev/render/y50.png">y50.png</a> <a href="dev/render/curve.png">curve.png</a> <a href="dev/render/curve50.png">curve50.png</a> <a href="dev/render/face.pcraft">face.pcraft</a> <a href="dev/render/curve.pcraft">curve.pcraft</a> <a href="dev/render/run.json">run.json</a> <a href="dev/render/curve.json">curve.json</a> <a href="dev/mask.json">mask.json</a></p>
+  </div>
+</section>
+<section class="card" id="astronaut">
+  <h2>astronaut <span class="badge">split: test</span></h2>
+  <p class="sub">Портрет в скафандре · photocraft-cli 0.23.1 (45066c482, 2026-11-12)</p>
+  <div class="viewer">
+    <input type="radio" name="v-astronaut" id="v-astronaut-y00">
+<input type="radio" name="v-astronaut" id="v-astronaut-y25">
+<input type="radio" name="v-astronaut" id="v-astronaut-y50">
+<input type="radio" name="v-astronaut" id="v-astronaut-curve" checked>
+<input type="radio" name="v-astronaut" id="v-astronaut-curve50">
+<input type="radio" name="v-astronaut" id="v-astronaut-mask">
+    <div class="switchrow"><label for="v-astronaut-y00">0</label>
+<label for="v-astronaut-y25">+0,25</label>
+<label for="v-astronaut-y50">+0,50</label>
+<label for="v-astronaut-curve">Кривая 100%</label>
+<label for="v-astronaut-curve50">Кривая 50%</label>
+<label for="v-astronaut-mask">маска</label></div>
+    <div class="compare">
+      <figure><figcaption>До — исходник x.png</figcaption>
+        <img src="astronaut/x.png" alt="astronaut до" loading="lazy"></figure>
+      <div class="after"><figure data-v="y00"><figcaption>После — 0 (нулевая экспозиция, контрольная копия x.png)</figcaption><img src="astronaut/render/y00.png" alt="astronaut y00" loading="lazy"></figure>
+<figure data-v="y25"><figcaption>После — +0,25 (экспозиция +0,25 EV)</figcaption><img src="astronaut/render/y25.png" alt="astronaut y25" loading="lazy"></figure>
+<figure data-v="y50"><figcaption>После — +0,50 (экспозиция +0,50 EV)</figcaption><img src="astronaut/render/y50.png" alt="astronaut y50" loading="lazy"></figure>
+<figure data-v="curve"><figcaption>После — Кривая 100% (кривая яркости, сила 100%)</figcaption><img src="astronaut/render/curve.png" alt="astronaut curve" loading="lazy"></figure>
+<figure data-v="curve50"><figcaption>После — Кривая 50% (кривая яркости, сила 50%)</figcaption><img src="astronaut/render/curve50.png" alt="astronaut curve50" loading="lazy"></figure>
+<figure data-v="mask"><figcaption>Маска — эллипс лица (L), не сегментация кожи</figcaption><img src="astronaut/mask.png" alt="astronaut mask" loading="lazy"></figure></div>
+    </div>
+    <p class="links">Файлы: <a href="astronaut/x.png">x.png</a> <a href="astronaut/mask.png">mask.png</a> <a href="astronaut/render/y00.png">y00.png</a> <a href="astronaut/render/y25.png">y25.png</a> <a href="astronaut/render/y50.png">y50.png</a> <a href="astronaut/render/curve.png">curve.png</a> <a href="astronaut/render/curve50.png">curve50.png</a> <a href="astronaut/render/face.pcraft">face.pcraft</a> <a href="astronaut/render/curve.pcraft">curve.pcraft</a> <a href="astronaut/render/run.json">run.json</a> <a href="astronaut/render/curve.json">curve.json</a> <a href="astronaut/mask.json">mask.json</a></p>
+  </div>
+</section>
+<section class="card" id="hopper">
+  <h2>hopper <span class="badge">split: test</span></h2>
+  <p class="sub">Портрет в форме с наградами · photocraft-cli 0.23.1 (45066c482, 2026-11-12)</p>
+  <div class="viewer">
+    <input type="radio" name="v-hopper" id="v-hopper-y00">
+<input type="radio" name="v-hopper" id="v-hopper-y25">
+<input type="radio" name="v-hopper" id="v-hopper-y50">
+<input type="radio" name="v-hopper" id="v-hopper-curve" checked>
+<input type="radio" name="v-hopper" id="v-hopper-curve50">
+<input type="radio" name="v-hopper" id="v-hopper-mask">
+    <div class="switchrow"><label for="v-hopper-y00">0</label>
+<label for="v-hopper-y25">+0,25</label>
+<label for="v-hopper-y50">+0,50</label>
+<label for="v-hopper-curve">Кривая 100%</label>
+<label for="v-hopper-curve50">Кривая 50%</label>
+<label for="v-hopper-mask">маска</label></div>
+    <div class="compare">
+      <figure><figcaption>До — исходник x.png</figcaption>
+        <img src="hopper/x.png" alt="hopper до" loading="lazy"></figure>
+      <div class="after"><figure data-v="y00"><figcaption>После — 0 (нулевая экспозиция, контрольная копия x.png)</figcaption><img src="hopper/render/y00.png" alt="hopper y00" loading="lazy"></figure>
+<figure data-v="y25"><figcaption>После — +0,25 (экспозиция +0,25 EV)</figcaption><img src="hopper/render/y25.png" alt="hopper y25" loading="lazy"></figure>
+<figure data-v="y50"><figcaption>После — +0,50 (экспозиция +0,50 EV)</figcaption><img src="hopper/render/y50.png" alt="hopper y50" loading="lazy"></figure>
+<figure data-v="curve"><figcaption>После — Кривая 100% (кривая яркости, сила 100%)</figcaption><img src="hopper/render/curve.png" alt="hopper curve" loading="lazy"></figure>
+<figure data-v="curve50"><figcaption>После — Кривая 50% (кривая яркости, сила 50%)</figcaption><img src="hopper/render/curve50.png" alt="hopper curve50" loading="lazy"></figure>
+<figure data-v="mask"><figcaption>Маска — эллипс лица (L), не сегментация кожи</figcaption><img src="hopper/mask.png" alt="hopper mask" loading="lazy"></figure></div>
+    </div>
+    <p class="links">Файлы: <a href="hopper/x.png">x.png</a> <a href="hopper/mask.png">mask.png</a> <a href="hopper/render/y00.png">y00.png</a> <a href="hopper/render/y25.png">y25.png</a> <a href="hopper/render/y50.png">y50.png</a> <a href="hopper/render/curve.png">curve.png</a> <a href="hopper/render/curve50.png">curve50.png</a> <a href="hopper/render/face.pcraft">face.pcraft</a> <a href="hopper/render/curve.pcraft">curve.pcraft</a> <a href="hopper/render/run.json">run.json</a> <a href="hopper/render/curve.json">curve.json</a> <a href="hopper/mask.json">mask.json</a></p>
+  </div>
+</section>
+<section class="card">
+  <h2>Фактические метрики</h2>
+  <div class="tblwrap"><table>
+    <tr><th>Папка</th><th>Вариант</th><th>Фон (M=0) изменено, пикс.</th>
+        <th>ΔY′ ядро (M≥230), ср.</th><th>Клип ядра, %</th><th>y00 ≡ x (пикс.)</th></tr>
+    <tr><td>dev</td><td>0</td><td>0</td><td>+0.00</td><td>0.00</td><td>да</td></tr>
+<tr><td>dev</td><td>+0,25</td><td>0</td><td>+6.93</td><td>4.41</td><td>—</td></tr>
+<tr><td>dev</td><td>+0,50</td><td>0</td><td>+14.16</td><td>8.66</td><td>—</td></tr>
+<tr><td>dev</td><td>Кривая 100%</td><td>0</td><td>+12.45</td><td>0.00</td><td>—</td></tr>
+<tr><td>dev</td><td>Кривая 50%</td><td>0</td><td>+6.24</td><td>0.00</td><td>—</td></tr>
+<tr><td>astronaut</td><td>0</td><td>0</td><td>+0.00</td><td>0.00</td><td>да</td></tr>
+<tr><td>astronaut</td><td>+0,25</td><td>0</td><td>+14.11</td><td>15.22</td><td>—</td></tr>
+<tr><td>astronaut</td><td>+0,50</td><td>0</td><td>+27.94</td><td>41.23</td><td>—</td></tr>
+<tr><td>astronaut</td><td>Кривая 100%</td><td>0</td><td>+11.65</td><td>0.00</td><td>—</td></tr>
+<tr><td>astronaut</td><td>Кривая 50%</td><td>0</td><td>+5.82</td><td>0.00</td><td>—</td></tr>
+<tr><td>hopper</td><td>0</td><td>0</td><td>+0.00</td><td>0.00</td><td>да</td></tr>
+<tr><td>hopper</td><td>+0,25</td><td>0</td><td>+10.70</td><td>22.45</td><td>—</td></tr>
+<tr><td>hopper</td><td>+0,50</td><td>0</td><td>+21.27</td><td>40.26</td><td>—</td></tr>
+<tr><td>hopper</td><td>Кривая 100%</td><td>0</td><td>+13.63</td><td>0.00</td><td>—</td></tr>
+<tr><td>hopper</td><td>Кривая 50%</td><td>0</td><td>+6.82</td><td>0.00</td><td>—</td></tr>
+  </table></div>
+</section>
+<section class="card">
+  <h2>Легенда</h2>
+  <ul class="legend">
+    <li>Маска — эллипс лица от детектора (не сегментация кожи); ядро — пиксели с M ≥ 230.</li>
+    <li>ΔY′ = 0,2126·R + 0,7152·G + 0,0722·B в кодах 0–255; в таблице — среднее (результат − исходник) по ядру.</li>
+    <li>Клип ядра — доля пикселей ядра, где max RGB результата достиг 255 при max RGB исходника &lt; 255.</li>
+    <li>Кривые: curve — кривая из curve.json при opacity 1 (сила 100%); curve50 — та же кривая при opacity 0,5 (сила 50%, явный шаг layer.setProps). EV-подписи относятся только к экспозиционным вариантам.</li>
+    <li>Фон (M = 0) не изменялся ни в одном варианте; y00 — нулевая экспозиция, контрольная копия x.png (нулевая пара).</li>
+    <li>Это не оценка ML-модели: изображения получены рендером PhotoCraft CLI по рецептам run.json / curve.json.</li>
+    <li>Контракт записей: поле input — строго &lt;папка&gt;/x.png; ссылки на input.* запрещены и не встречаются.</li>
+    <li>Проверки: sha256 x/mask dev: ок; нулевая пара dev: y00 ≡ x (пиксели): ок; фон без изменений dev/y00: ок; фон без изменений dev/y25: ок; фон без изменений dev/y50: ок; фон без изменений dev/curve: ок; фон без изменений dev/curve50: ок; sha256 x/mask astronaut: ок; нулевая пара astronaut: y00 ≡ x (пиксели): ок; фон без изменений astronaut/y00: ок; фон без изменений astronaut/y25: ок; фон без изменений astronaut/y50: ок; фон без изменений astronaut/curve: ок; фон без изменений astronaut/curve50: ок; sha256 x/mask hopper: ок; нулевая пара hopper: y00 ≡ x (пиксели): ок; фон без изменений hopper/y00: ок; фон без изменений hopper/y25: ок; фон без изменений hopper/y50: ок; фон без изменений hopper/curve: ок; фон без изменений hopper/curve50: ок; ссылки 15 строк (все файлы существуют): ок; контракт: input строго x.png, ссылки input.* запрещены: ок.</li>
+  </ul>
+</section>
+<footer>
+  <a href="dataset.jsonl">dataset.jsonl (15 записей)</a> ·
+  <a href="index.html">index.html</a> ·
+  <a href="timings.json">timings.json</a> ·
+  <a href="split.csv">split.csv</a> ·
+  без внешних зависимостей, без встроенных данных, оффлайн
+</footer>
+</div></body></html>

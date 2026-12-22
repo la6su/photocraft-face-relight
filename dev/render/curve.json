@@ -1,0 +1,91 @@
+{
+  "version": "photocraft-cli 0.23.1 (45066c482, 2026-11-12)",
+  "sha256": {
+    "x": "baa85f9c8ff31e61222451bb9b9d16f4d541c0af226e7c1c61eb10cd6ce42383",
+    "mask": "29f70b3b07f30a091ba41d1df231699e67a436084866938388f84afa0ab512e9"
+  },
+  "requests": [
+    {
+      "id": 1,
+      "method": "doc.open",
+      "params": {
+        "path": "dev/mask.png"
+      }
+    },
+    {
+      "id": 2,
+      "method": "doc.open",
+      "params": {
+        "path": "dev/x.png"
+      }
+    },
+    {
+      "id": 3,
+      "method": "engine.execute",
+      "params": {
+        "command": "select.loadSelection",
+        "params": {
+          "document": 0,
+          "channel": "composite"
+        }
+      }
+    },
+    {
+      "id": 4,
+      "method": "engine.execute",
+      "params": {
+        "command": "layer.newAdjustmentLayer.curves",
+        "params": {
+          "points": [
+            [
+              0,
+              0
+            ],
+            [
+              32,
+              40
+            ],
+            [
+              64,
+              79
+            ],
+            [
+              128,
+              148
+            ],
+            [
+              192,
+              202
+            ],
+            [
+              224,
+              229
+            ],
+            [
+              255,
+              255
+            ]
+          ],
+          "name": "Face",
+          "opacity": 1.0
+        }
+      }
+    },
+    {
+      "id": 9,
+      "method": "doc.save",
+      "params": {
+        "path": "dev/render/curve.png"
+      }
+    },
+    {
+      "id": 10,
+      "method": "doc.save",
+      "params": {
+        "path": "dev/render/curve.pcraft"
+      }
+    }
+  ],
+  "elapsed_s": 0.5972044709997135,
+  "peak_rss_kib": 335184
+}

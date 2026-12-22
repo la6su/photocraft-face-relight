@@ -1,0 +1,118 @@
+{
+  "activeLayer": 5,
+  "channels": {
+    "alpha": [],
+    "colors": [
+      {
+        "name": "Red",
+        "visible": true
+      },
+      {
+        "name": "Green",
+        "visible": true
+      },
+      {
+        "name": "Blue",
+        "visible": true
+      }
+    ],
+    "composite": "RGB",
+    "compositeVisible": true,
+    "layerMaskView": null,
+    "quickMask": null,
+    "selectedColors": null,
+    "target": {
+      "kind": "composite"
+    }
+  },
+  "depth": 8,
+  "file": "dev/render/face.pcraft",
+  "hasSelection": false,
+  "height": 3520,
+  "historySource": {
+    "label": "Open",
+    "state": 0
+  },
+  "isolatedLayers": [],
+  "lastAppliedComp": null,
+  "layerComps": [],
+  "layerMaskView": null,
+  "layers": [
+    {
+      "adjustment": {
+        "kind": "exposure",
+        "params": {
+          "exposure": 0.5,
+          "gamma": 1.0,
+          "offset": 0.0
+        }
+      },
+      "blend": "Normal",
+      "bounds": null,
+      "clipped": false,
+      "fill": 1.0,
+      "hasMask": true,
+      "hasVectorMask": false,
+      "hasXmp": false,
+      "id": 5,
+      "kind": "Adjustment",
+      "labelColor": "none",
+      "linkGroup": null,
+      "name": "Face",
+      "opacity": 1.0,
+      "selected": true,
+      "vectorMaskEnabled": null,
+      "visible": true
+    },
+    {
+      "blend": "Normal",
+      "bounds": [
+        0,
+        0,
+        2336,
+        3520
+      ],
+      "clipped": false,
+      "fill": 1.0,
+      "hasMask": false,
+      "hasVectorMask": false,
+      "hasXmp": false,
+      "id": 4,
+      "kind": "Pixel",
+      "labelColor": "none",
+      "linkGroup": null,
+      "name": "Background",
+      "opacity": 1.0,
+      "selected": false,
+      "vectorMaskEnabled": null,
+      "visible": true
+    }
+  ],
+  "measurement": {
+    "count": 0,
+    "countGroups": 0,
+    "ruler": null,
+    "scale": "1 pixels = 1.0000 pixels"
+  },
+  "mode": "Rgb",
+  "name": "face.pcraft",
+  "notes": [],
+  "path": "dev/render/face.pcraft",
+  "quickMask": false,
+  "resolution": 72.0,
+  "selectedLayers": [
+    5
+  ],
+  "selectionBounds": null,
+  "snapshots": [
+    {
+      "id": 0,
+      "name": "face.pcraft"
+    }
+  ],
+  "symmetry": null,
+  "timeline": null,
+  "variables": null,
+  "warnings": [],
+  "width": 2336
+}

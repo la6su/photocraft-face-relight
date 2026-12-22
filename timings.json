@@ -1,0 +1,82 @@
+{
+  "dev": {
+    "y50": {
+      "t_ms": [
+        404.059,
+        402.316,
+        404.841,
+        404.136,
+        405.924
+      ],
+      "median_ms": 404.136,
+      "all_pixels_equal": true,
+      "byte_matches": 5
+    },
+    "curve": {
+      "t_ms": [
+        391.161,
+        393.595,
+        382.923,
+        399.34,
+        385.686
+      ],
+      "median_ms": 391.161,
+      "all_pixels_equal": true,
+      "byte_matches": 5
+    }
+  },
+  "astronaut": {
+    "y50": {
+      "t_ms": [
+        41.523,
+        41.278,
+        43.894,
+        43.443,
+        40.309
+      ],
+      "median_ms": 41.523,
+      "all_pixels_equal": true,
+      "byte_matches": 5
+    },
+    "curve": {
+      "t_ms": [
+        37.693,
+        35.62,
+        39.777,
+        38.952,
+        37.711
+      ],
+      "median_ms": 37.711,
+      "all_pixels_equal": true,
+      "byte_matches": 5
+    }
+  },
+  "hopper": {
+    "y50": {
+      "t_ms": [
+        48.317,
+        54.669,
+        49.552,
+        50.004,
+        47.427
+      ],
+      "median_ms": 49.552,
+      "all_pixels_equal": true,
+      "byte_matches": 5
+    },
+    "curve": {
+      "t_ms": [
+        46.494,
+        44.407,
+        46.51,
+        49.928,
+        72.909
+      ],
+      "median_ms": 46.51,
+      "all_pixels_equal": true,
+      "byte_matches": 5
+    }
+  },
+  "peak_child_rss_kib_over_all_cold_runs": 325396,
+  "measurement": "Linux CPU. New photocraft-cli serve --no-gpu process per run. Includes opening precomputed mask PNG, canonical x PNG, selection, one adjustment, one PNG save, exit. Five sequential runs, OS caches warm. No detection, pcraft, check or inference in timed interval."
+}

@@ -93,10 +93,56 @@ def metrics(x, m, t):
     return bg, mean_dy, pct
 
 
+def quality(variant, x, mask, target, bg, clip):
+    if bg or not np.any(mask >= 230) or not np.any(mask == 0):
+        return "reject", "mask_or_background"
+    if clip > 0:
+        return "reject", "new_clip_core"
+    if variant == "y00":
+        return ("control", "identity") if np.array_equal(x, target) else ("reject", "identity")
+    return ("review", "boundary") if variant in CURVES else ("hold", "exposure")
+
+
+def boundary(d, mask):
+    """Same crop in all four columns, centered on the half-opacity contour."""
+    h, w = mask.shape
+    yy, xx = np.where(mask >= 128)
+    if not xx.size:
+        return "<p>Не удалось найти границу маски.</p>"
+    cx, cy = (xx.min() + xx.max()) // 2, (yy.min() + yy.max()) // 2
+    x = np.flatnonzero(mask[cy] >= 128)
+    y = np.flatnonzero(mask[:, cx] >= 128)
+    if not x.size or not y.size:
+        return "<p>Проверьте форму маски.</p>"
+    side = min(w, h, max(48, int((xx.max() - xx.min()) * 0.55)))
+    images = [("До", "x.png"), ("Маска", "mask.png"),
+              ("Кривая 50%", "render/curve50.png"), ("Кривая 100%", "render/curve.png")]
+    rows = []
+    for label, u, v in [("Слева", x[0], cy), ("Справа", x[-1], cy),
+                        ("Сверху", cx, y[0]), ("Снизу", cx, y[-1])]:
+        left = min(w - side, max(0, u - side // 2))
+        top = min(h - side, max(0, v - side // 2))
+        cells = "".join(
+            f'<figure><figcaption>{title}</figcaption><div class="crop">'
+            f'<img src="{d}/{path}" alt="{label} · {title}" loading="lazy" '
+            f'style="width:{100*w/side}%;left:{-100*left/side}%;top:{-100*top/side}%">'
+            '</div></figure>' for title, path in images)
+        rows.append(f'<h4>{label} · {side} × {side} px</h4><div class="edges">{cells}</div>')
+    return ('<details><summary>Граница маски крупным планом</summary>'
+            '<p class="sub">Сравните одни и те же участки. Проверьте ореолы, резкие '
+            'переходы и осветление волос или фона внутри эллипса.</p>'
+            + "".join(rows) + "</details>")
+
+
 def build():
     splits, kinds, source_shas = {}, {}, {}
     with open(os.path.join(ROOT, "split.csv"), encoding="utf-8") as f:
         for row in csv.DictReader(f):
+            if row["source_id"] in splits or row["split"] not in ("dev", "test", "train"):
+                raise ValueError("Invalid source or split")
+            for other, digest in source_shas.items():
+                if digest == row["source_sha256"] and splits[other] != row["split"]:
+                    raise ValueError("Source shared between splits")
             splits[row["source_id"]] = row["split"]
             kinds[row["source_id"]] = row["kind"]
             source_shas[row["source_id"]] = row["source_sha256"]
@@ -121,6 +167,8 @@ def build():
         x_im = Image.open(os.path.join(ROOT, d, "x.png"))
         m_im = Image.open(os.path.join(ROOT, d, "mask.png"))
         x_arr = np.asarray(x_im)
+        mask = np.asarray(m_im)
+        statuses = {}
         identical = None
 
         for variant, ev in VARIANTS:
@@ -137,7 +185,12 @@ def build():
                 recipe = "run.json"
                 params = {k: exp[ev][k] for k in ("exposure", "gamma", "offset")}
             t_arr = np.asarray(Image.open(os.path.join(ROOT, d, "render", TARGET_FILE[variant])))
+            if x_arr.shape != t_arr.shape or mask.shape != x_arr.shape[:2]:
+                raise ValueError(f"Size mismatch for {d}/{variant}")
             bg, dy, clip = metrics(x_arr, m_im, t_arr)
+            status, reason = quality(variant, x_arr, mask, t_arr, bg, clip)
+            statuses[variant] = {"reject": "Брак", "control": "Контроль",
+                                 "review": "Ручная проверка", "hold": "Резерв"}[status]
             rows.append({
                 "source_id": d,
                 "input": rel(d, "x.png"),  # ровно те байты, от которых посчитан sha256.x
@@ -146,6 +199,7 @@ def build():
                 "mask_recipe": rel(d, "mask.json"),
                 "recipe": rel(d, "render", recipe),
                 "variant": variant,
+                "qc": {"status": status, "reason": reason},
                 "params": params,
                 "version": version,
                 "color_space": color_space,
@@ -167,7 +221,7 @@ def build():
                              sha256_file(d, "x.png") == sha256_file(d, "render", "y00.png"))
                 checks.append((f"нулевая пара {d}: y00 ≡ x (пиксели)", identical[0]))
             checks.append((f"фон без изменений {d}/{variant}", bg == 0))
-            table_rows.append((d, LABEL[variant], bg, dy, clip,
+            table_rows.append((d, LABEL[variant], statuses[variant], bg, dy, clip,
                                identical[0] if variant == "y00" else None))
 
         # --- секция галереи ---
@@ -191,6 +245,8 @@ def build():
                 cap = "После — 0 (нулевая экспозиция, контрольная копия x.png)"
             else:
                 cap = f"После — {LABEL[v]} (экспозиция {LABEL[v]} EV)"
+            if v in statuses:
+                cap += " · " + statuses[v]
             after.append(f'<figure data-v="{v}"><figcaption>{cap}</figcaption>'
                          f'<img src="{src}" alt="{d} {v}" loading="lazy"></figure>')
         links = " ".join(
@@ -223,6 +279,7 @@ def build():
         <img src="{rel(d, 'x.png')}" alt="{d} до" loading="lazy"></figure>
       <div class="after">{chr(10).join(after)}</div>
     </div>
+    {boundary(d, mask)}
     <p class="links">Файлы: {links}</p>
   </div>
 </section>""")
@@ -233,9 +290,9 @@ def build():
 
     tr = "\n".join(
         "<tr>" + "".join(f"<td>{c if c is not None else '—'}</td>" for c in
-                         (d_, lab, bg, f"{dy:+.2f}", f"{clip:.2f}",
+                         (d_, lab, status, bg, f"{dy:+.2f}", f"{clip:.2f}",
                           ("да" if ident else "нет") if ident is not None else None)) + "</tr>"
-        for d_, lab, bg, dy, clip, ident in table_rows)
+        for d_, lab, status, bg, dy, clip, ident in table_rows)
 
     def fmt(x):
         return f"{x:.2f}".replace(".", ",")
@@ -268,8 +325,8 @@ def build():
     h_lo, h_hi = min(dys[d]["curve50"] for d in DS), max(dys[d]["curve50"] for d in DS)
     conclusion = (
         f"Коротко: у двух реальных портретов при +0,50 EV {fmt(p0)}% и {fmt(p1)}% "
-        "пикселей ядра маски впервые достигают 255 хотя бы в одном канале — это видимый клиппинг. "
-        f"Обе кривые (100% и 50%) дают 0% клиппинга, но яркость у них разная: "
+        "пикселей ядра маски впервые достигают 255 хотя бы в одном канале. "
+        "Такие пары исключены. Обе кривые дают 0% новых таких пикселей. "
         f"кривая 100% поднимает яркость ядра на +{fmt1(c_lo)}…+{fmt1(c_hi)}, "
         f"а кривая 50% — на +{fmt1(h_lo)}…+{fmt1(h_hi)}. "
         "y00 — контрольная копия x.png; фон не менялся ни в одном варианте.")
@@ -299,6 +356,13 @@ h1{{font-size:26px;margin:8px 0 4px}} h2{{font-size:20px;margin:0 0 2px}}
 .compare{{display:grid;grid-template-columns:1fr 1fr;gap:14px}}
 @media (max-width:760px){{.compare{{grid-template-columns:1fr}}}}
 figure{{margin:0}}
+details{{margin:16px 0}}
+summary{{color:var(--link);cursor:pointer;font-weight:600}}
+.edges{{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}}
+@media(max-width:680px){{.edges{{grid-template-columns:repeat(2,1fr)}}}}
+.crop{{position:relative;overflow:hidden;aspect-ratio:1;border-radius:8px}}
+.crop img{{position:absolute;max-width:none;border:0;border-radius:0}}
+h4{{margin:14px 0 4px}}
 figcaption{{color:var(--mut);font-size:13px;margin-bottom:6px}}
 img{{width:100%;height:auto;display:block;border-radius:8px;border:1px solid var(--line)}}
 .after figure{{display:none}}
@@ -325,7 +389,7 @@ footer{{color:var(--mut);font-size:13px;margin:26px 0 10px}}
 <section class="card">
   <h2>Фактические метрики</h2>
   <div class="tblwrap"><table>
-    <tr><th>Папка</th><th>Вариант</th><th>Фон (M=0) изменено, пикс.</th>
+    <tr><th>Папка</th><th>Вариант</th><th>Отбор</th><th>Фон (M=0) изменено, пикс.</th>
         <th>ΔY′ ядро (M≥230), ср.</th><th>Клип ядра, %</th><th>y00 ≡ x (пикс.)</th></tr>
     {tr}
   </table></div>
